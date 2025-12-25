@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>京都マラソン 2025 コースマップ</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f0f0f0; 
+            font-family: Arial, sans-serif;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        #map-container {
+            position: relative;
+            width: 100%;
+            height: 600px; 
+            overflow: hidden;
+        }
+
+        #map { 
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; 
+        }
+
+        .character {
+            width: 50px;
+            height: auto;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <h2>京都マラソン 2025 コースマップ</h2>
+    <div id="map-container">
+        <div id="map"></div>
+        <img id="character" class="character" src="move.png" alt="キャラクター" />
+    </div>
+
+    <script>
+        var map = L.map('map', {
+            crs: L.CRS.Simple,
+            minZoom: -2
+        });
+
+        var imageUrl = 'course_map-1.png';  
+        var imageBounds = [[0, 0], [1000, 1000]]; 
+        L.imageOverlay(imageUrl, imageBounds).addTo(map);
+        map.fitBounds(imageBounds);
+
+        var redIcon = L.icon({
+            iconUrl: 'OIP.png',  
+            iconSize: [30, 30], 
+            iconAnchor: [15, 15]
+        });
+
+        var blueIcon = L.icon({
+            iconUrl: 'blue.png',  
+            iconSize: [30, 30], 
+            iconAnchor: [15, 15]
+        });
+
+        var landmarks = [
+            { name: "スタート", coords: [200, 350], link: "https://ja.kyoto.travel/" },
+            { name: "梅宮大社", coords: [297, 265], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=238", sound: "mp3/梅宮大社.wav" },
+            { name: "松尾大社", coords: [202, 139], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=466", sound: "mp3/松尾大社.wav" },
+            { name: "渡月橋", coords: [335, 72], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=8&tourism_id=2682", sound: "mp3/渡月橋.wav" },
+            { name: "天龍寺", coords: [391, 64], link: "https://ja.kyoto.travel/event/single.php?event_id=10832", sound: "mp3/天龍寺.wav" },
+            { name: "清凉寺", coords: [485, 77], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=391", sound: "mp3/清凉寺.wav" },
+            { name: "大覚寺", coords: [537, 129], link: "https://ja.kyoto.travel/event/single.php?event_id=4056", sound: "mp3/大覚寺.wav" },
+            { name: "仁和寺", coords: [570, 340], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=439", sound: "mp3/仁和寺.wav" },
+            { name: "龍安寺", coords: [639, 352], link: "https://ja.kyoto.travel/event/single.php?event_id=10830", sound: "mp3/龍安寺.wav" },
+            { name: "金閣寺", coords: [703, 411], link: "https://ja.kyoto.travel/tourism/single02.php?category_id=9&tourism_id=2251", sound: "mp3/金閣寺.wav" },
+            { name: "平野神社", coords: [576, 539], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=445", sound: "mp3/平野神社.wav" },
+            { name: "大徳寺", coords: [724, 583], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=410", sound: "mp3/大徳寺.wav" },
+            { name: "今宮神社", coords: [759, 503], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=496", sound: "mp3/今宮神社.wav" },
+            { name: "上賀茂神社", coords: [897, 640], link: "https://ja.kyoto.travel/event/single.php?event_id=2166", sound: "mp3/上賀茂神社.wav" },
+            { name: "京都府立植物園", coords: [829, 661], link: "https://ja.kyoto.travel/event/single.php?event_id=10564", sound: "mp3/京都府立植物園.wav" },
+            { name: "下鴨神社", coords: [641, 734], link: "https://ja.kyoto.travel/event/single.php?event_id=4543", sound: "mp3/下鴨神社.wav" },
+            { name: "河川敷", coords: [582, 677], link: "https://kyonotanabata.kyoto.travel/information/%E9%B4%A8%E5%B7%9D%E7%B4%8D%E6%B6%BC2024/", sound: "mp3/河川敷.wav" },
+            { name: "京都御苑", coords: [492, 688], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=8&tourism_id=1163", sound: "mp3/京都御苑.wav" },
+            { name: "元離宮二条城", coords: [379, 582], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=8&tourism_id=2020", sound: "mp3/元離宮二条城.wav" },
+            { name: "銀閣寺", coords: [576, 905], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=308", sound: "mp3/銀閣寺.wav" },
+            { name: "京都大学", coords: [477, 823], link: "https://ja.kyoto.travel/trip/theme06/plan02.php", sound: "mp3/京都大学.wav" },
+            { name: "平安神宮", coords: [428, 885], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=453", sound: "mp3/平安神宮.wav" },
+            { name: "京セラ美術館", coords: [368, 877], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=11&tourism_id=343", sound: "mp3/京セラ美術館.wav" },
+            { name: "フィニッシュ", coords: [368, 750], link: "https://ja.kyoto.travel/" },
+            { name: "八坂神社", coords: [247, 785], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=474", sound: "mp3/八坂神社.wav" },
+            { name: "清水寺", coords: [161, 840], link: "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=267", sound: "mp3/清水寺.wav" },
+            { name: "四条大橋", coords: [257, 730], link: "https://www.kyoto-np.co.jp/articles/-/1420044", icon: blueIcon }
+
+        ];
+
+        landmarks.forEach(function(landmark) {
+            var marker = L.marker(landmark.coords, { icon: landmark.icon || redIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <b>${landmark.name}</b><br>
+                    <a href="${landmark.link}" target="_blank">詳細を見る</a><br>
+                    ${landmark.sound ? `<audio controls><source src="${landmark.sound}" type="audio/wav">Your browser does not support the audio element.</audio>` : ''}
+                `);
+        });
+
+        var character = document.getElementById("character");
+        var currentIndex = 0; 
+
+        function updateCharacterPosition(latlng) {
+            var point = map.latLngToContainerPoint(latlng); 
+            character.style.left = point.x + "px";
+            character.style.top = point.y + "px";
+        }
+
+        function moveCharacterToPoint(index) {
+            if (index >= landmarks.length) {
+                setTimeout(() => moveCharacterToPoint(0), 1000); 
+                return;
+            }
+
+            if (landmarks[index].name === "八坂神社" || landmarks[index].name === "清水寺" || landmarks[index].name === "四条大橋") {
+                setTimeout(() => moveCharacterToPoint(index + 1), 0); 
+                return;
+            }
+
+            currentIndex = index; 
+            var targetLatLng = L.latLng(landmarks[index].coords[0], landmarks[index].coords[1]);
+
+            updateCharacterPosition(targetLatLng);
+
+            setTimeout(() => moveCharacterToPoint(index + 1), 1000);
+        }
+
+        map.on("zoom", function () {
+            var currentLatLng = L.latLng(landmarks[currentIndex].coords[0], landmarks[currentIndex].coords[1]);
+            updateCharacterPosition(currentLatLng);
+        });
+
+        map.on("move", function () {
+            var currentLatLng = L.latLng(landmarks[currentIndex].coords[0], landmarks[currentIndex].coords[1]);
+            updateCharacterPosition(currentLatLng);
+        });
+
+        moveCharacterToPoint(0);
+    </script>
+</body>
+</html>
